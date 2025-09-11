@@ -1,56 +1,66 @@
 import { Request, Response } from "express";
-import { posts, now, Post } from "../data";
+import Post from "../models/Post";
 
 // Create a new post
-export const createPost = (req: Request, res: Response) => {
-  const { userId, title, content, pictures } = req.body;
-  
-  const post: Post = {
-    id: posts.length + 1,
-    userId,
-    title,
-    content,
-    pictures,
-    createdAt: now(),
-    updatedAt: now()
-  };
-  
-  posts.push(post);
-  res.status(201).json(post);
+export const createPost = async (req: Request, res: Response) => {
+  try {
+    const post = new Post(req.body);
+    await post.save();
+    res.status(201).json(post);
+  } catch (error: any) {
+    res.status(400).json({ error: error.message });
+  }
 };
 
 // Get all posts
-export const getPosts = (req: Request, res: Response) => {
-  res.json(posts);
+export const getPosts = async (req: Request, res: Response) => {
+  try {
+    const posts = await Post.find().populate('userId', 'firstname lastname');
+    res.json(posts);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
 };
 
 // Get single post
-export const getPost = (req: Request, res: Response) => {
-  const post = posts.find(p => p.id === Number(req.params.id));
-  if (!post) return res.status(404).json({ error: "Post not found" });
-  res.json(post);
+export const getPost = async (req: Request, res: Response) => {
+  try {
+    const post = await Post.findById(req.params.id).populate('userId', 'firstname lastname');
+    if (!post) return res.status(404).json({ error: "Post not found" });
+    res.json(post);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
 };
 
 // Update post
-export const updatePost = (req: Request, res: Response) => {
-  const idx = posts.findIndex(p => p.id === Number(req.params.id));
-  if (idx === -1) return res.status(404).json({ error: "Post not found" });
-  
-  posts[idx] = { ...posts[idx], ...req.body, updatedAt: now() };
-  res.json(posts[idx]);
+export const updatePost = async (req: Request, res: Response) => {
+  try {
+    const post = await Post.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    if (!post) return res.status(404).json({ error: "Post not found" });
+    res.json(post);
+  } catch (error: any) {
+    res.status(400).json({ error: error.message });
+  }
 };
 
 // Delete post
-export const deletePost = (req: Request, res: Response) => {
-  const idx = posts.findIndex(p => p.id === Number(req.params.id));
-  if (idx === -1) return res.status(404).json({ error: "Post not found" });
-  
-  posts.splice(idx, 1);
-  res.json({ message: "Post deleted" });
+export const deletePost = async (req: Request, res: Response) => {
+  try {
+    const post = await Post.findByIdAndDelete(req.params.id);
+    if (!post) return res.status(404).json({ error: "Post not found" });
+    res.json({ message: "Post deleted" });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
 };
 
 // Get all posts for a specific user
-export const getUserPosts = (req: Request, res: Response) => {
-  const userPosts = posts.filter(p => p.userId === Number(req.params.userId));
-  res.json(userPosts);
+export const getUserPosts = async (req: Request, res: Response) => {
+  try {
+    const posts = await Post.find({ userId: req.params.userId }).populate('userId', 'firstname lastname');
+    res.json(posts);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
 };

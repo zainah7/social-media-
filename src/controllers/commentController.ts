@@ -1,34 +1,43 @@
 import { Request, Response } from "express";
-import { comments, now, Comment } from "../data";
+import Comment from "../models/Comment";
 
 // Add comment to a post
-export const addComment = (req: Request, res: Response) => {
-  const { userId, comment: commentText } = req.body;
-  const postId = Number(req.params.postId);
-  
-  const comment: Comment = {
-    id: comments.length + 1,
-    postId,
-    userId,
-    comment: commentText,
-    createdAt: now(),
-    updatedAt: now(),
-  };
-  
-  comments.push(comment);
-  res.status(201).json(comment);
+export const addComment = async (req: Request, res: Response) => {
+  try {
+    const { userId, comment: commentText } = req.body;
+    const postId = req.params.postId;
+    
+    const comment = new Comment({
+      postId,
+      userId,
+      comment: commentText
+    });
+    
+    await comment.save();
+    res.status(201).json(comment);
+  } catch (error: any) {
+    res.status(400).json({ error: error.message });
+  }
 };
 
-export const deleteComment = (req: Request, res: Response) => {
-  const idx = comments.findIndex((c) => c.id === Number(req.params.id));
-  if (idx === -1) return res.status(404).send("Comment not found");
-  comments.splice(idx, 1);
-  res.send("Comment deleted");
+// Delete comment
+export const deleteComment = async (req: Request, res: Response) => {
+  try {
+    const comment = await Comment.findByIdAndDelete(req.params.id);
+    if (!comment) return res.status(404).json({ error: "Comment not found" });
+    res.json({ message: "Comment deleted" });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
 };
 
-export const getPostComments = (req: Request, res: Response) => {
-  const postComments = comments.filter(
-    (c) => c.postId === Number(req.params.postId)
-  );
-  res.json(postComments);
+// Get all comments for a post
+export const getPostComments = async (req: Request, res: Response) => {
+  try {
+    const comments = await Comment.find({ postId: req.params.postId })
+      .populate('userId', 'firstname lastname');
+    res.json(comments);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
 };
