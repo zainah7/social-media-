@@ -1,9 +1,13 @@
 import { Router } from "express";
-import { getPosts, createPost } from "../controllers/postController";
+import { createPost, getPosts, getPost, updatePost, deletePost, getUserPosts } from "../controllers/postController";
 
 const router = Router();
 
-router.get("/", getPosts);     
-router.post("/", createPost);  
+router.post("/", createPost);
+router.get("/", getPosts);
+router.get("/:id", getPost);
+router.put("/:id", updatePost);
+router.delete("/:id", deletePost);
+router.get("/user/:userId", getUserPosts);
 
 export default router;

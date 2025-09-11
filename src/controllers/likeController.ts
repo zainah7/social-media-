@@ -5,43 +5,62 @@ import {
   now,
   PostLike,
   CommentLike,
-  generateLikeId,
 } from "../data";
 
+// Like or unlike a post
 export const likePost = (req: Request, res: Response) => {
   const userId = req.body.userId;
+  const postId = Number(req.params.postId);
+  
+  // Check if user already liked this post
   const existing = postLikes.find(
-    (l) => l.postId === Number(req.params.postId) && l.userId === userId
+    (l) => l.postId === postId && l.userId === userId
   );
+  
   if (existing) {
-    postLikes.splice(postLikes.indexOf(existing), 1);
-    return res.send("Unliked post");
+    // Unlike - remove the like
+    const idx = postLikes.indexOf(existing);
+    postLikes.splice(idx, 1);
+    return res.json({ message: "Post unliked" });
   }
+  
+  // Like - add new like
   const like: PostLike = {
-    id: generateLikeId(),
-    postId: Number(req.params.postId),
+    id: postLikes.length + 1,
+    postId,
     userId,
     createdAt: now(),
   };
+  
   postLikes.push(like);
-  res.json(like);
+  res.status(201).json(like);
 };
 
+// Like or unlike a comment
 export const likeComment = (req: Request, res: Response) => {
   const userId = req.body.userId;
+  const commentId = Number(req.params.commentId);
+  
+  // Check if user already liked this comment
   const existing = commentLikes.find(
-    (l) => l.commentId === Number(req.params.commentId) && l.userId === userId
+    (l) => l.commentId === commentId && l.userId === userId
   );
+  
   if (existing) {
-    commentLikes.splice(commentLikes.indexOf(existing), 1);
-    return res.send("Unliked comment");
+    // Unlike - remove the like
+    const idx = commentLikes.indexOf(existing);
+    commentLikes.splice(idx, 1);
+    return res.json({ message: "Comment unliked" });
   }
+  
+  // Like - add new like
   const like: CommentLike = {
-    id: generateLikeId(),
-    commentId: Number(req.params.commentId),
+    id: commentLikes.length + 1,
+    commentId,
     userId,
     createdAt: now(),
   };
+  
   commentLikes.push(like);
-  res.json(like);
+  res.status(201).json(like);
 };

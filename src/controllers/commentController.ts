@@ -1,15 +1,20 @@
 import { Request, Response } from "express";
 import { comments, now, Comment } from "../data";
-import * as data from "../data";
 
+// Add comment to a post
 export const addComment = (req: Request, res: Response) => {
+  const { userId, comment: commentText } = req.body;
+  const postId = Number(req.params.postId);
+  
   const comment: Comment = {
-    id: Math.max(0, ...comments.map(c => c.id)) + 1,
-    postId: Number(req.params.postId),
-    comment: req.body.comment,
+    id: comments.length + 1,
+    postId,
+    userId,
+    comment: commentText,
     createdAt: now(),
     updatedAt: now(),
   };
+  
   comments.push(comment);
   res.status(201).json(comment);
 };
