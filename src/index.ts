@@ -6,13 +6,14 @@ import postRoutes from "./routes/postRoutes";
 import commentRoutes from "./routes/commentRoutes";
 import likeRoutes from "./routes/likeRoutes";
 
-// Load environment variables
+
 dotenv.config();
 
-// Connect to MongoDB
+
 connectDB();
 
 const app = express();
+const port = process.env.PORT || 3000;
 app.use(express.json());
 
 app.use("/users", userRoutes);
@@ -20,6 +21,6 @@ app.use("/posts", postRoutes);
 app.use("/", commentRoutes);
 app.use("/", likeRoutes);
 
-app.listen(3000, () => {
-  console.log("Server running at http://localhost:3000");
+app.listen(port, () => {
+  console.log("Server running at ${port}");
 });
