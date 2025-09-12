@@ -1,4 +1,3 @@
-// Interfaces
 export interface Address {
   houseNumber?: string;
   streetAddress?: string;

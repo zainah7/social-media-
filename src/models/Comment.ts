@@ -1,6 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
-// Interface for TypeScript
 export interface IComment extends Document {
   postId: mongoose.Types.ObjectId;
   userId: mongoose.Types.ObjectId;
@@ -9,7 +8,6 @@ export interface IComment extends Document {
   updatedAt: Date;
 }
 
-// MongoDB Schema
 const CommentSchema: Schema = new Schema({
   postId: { type: Schema.Types.ObjectId, ref: 'Post', required: true },
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
